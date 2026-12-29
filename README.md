@@ -1,7 +1,7 @@
 # meowphone · 喵数独
 
 <p align="center">
-  <img src="meowphone/images/1.png" width="120" alt="喵数独形象" />
+  <img src="meowphone/images/1.webp" width="120" alt="喵数独形象" />
 </p>
 
 <p align="center">
@@ -53,28 +53,19 @@
 
 <table>
   <tr>
-    <td align="center"><img src="meowphone/images/1.png" width="110" alt="角色 1"></td>
-    <td align="center"><img src="meowphone/images/2.png" width="110" alt="角色 2"></td>
-    <td align="center"><img src="meowphone/images/3.png" width="110" alt="角色 3"></td>
+    <td align="center"><img src="meowphone/images/1.webp" width="110" alt="角色 1"></td>
+    <td align="center"><img src="meowphone/images/2.webp" width="110" alt="角色 2"></td>
+    <td align="center"><img src="meowphone/images/3.webp" width="110" alt="角色 3"></td>
   </tr>
   <tr>
-    <td align="center"><img src="meowphone/images/4.png" width="110" alt="角色 4"></td>
-    <td align="center"><img src="meowphone/images/5.png" width="110" alt="角色 5"></td>
-    <td align="center"><img src="meowphone/images/6.png" width="110" alt="角色 6"></td>
+    <td align="center"><img src="meowphone/images/4.webp" width="110" alt="角色 4"></td>
+    <td align="center"><img src="meowphone/images/5.webp" width="110" alt="角色 5"></td>
+    <td align="center"><img src="meowphone/images/6.webp" width="110" alt="角色 6"></td>
   </tr>
   <tr>
-    <td align="center"><img src="meowphone/images/7.png" width="110" alt="角色 7"></td>
-    <td align="center"><img src="meowphone/images/8.png" width="110" alt="角色 8"></td>
-    <td align="center"><img src="meowphone/images/9.png" width="110" alt="角色 9"></td>
-  </tr>
-</table>
-
-答题反馈动效：
-
-<table>
-  <tr>
-    <td align="center"><img src="meowphone/images/pass.gif" width="200" alt="通关动效"><br><strong>通关</strong></td>
-    <td align="center"><img src="meowphone/images/fail.gif" width="200" alt="失败动效"><br><strong>失败</strong></td>
+    <td align="center"><img src="meowphone/images/7.webp" width="110" alt="角色 7"></td>
+    <td align="center"><img src="meowphone/images/8.webp" width="110" alt="角色 8"></td>
+    <td align="center"><img src="meowphone/images/9.webp" width="110" alt="角色 9"></td>
   </tr>
 </table>
 
