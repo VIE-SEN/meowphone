@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>啾咪数独 · 主界面</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/stm.css" />
+</head>
+<body>
+  <div class="page theme-amber" id="page">
+
+    <!-- 左上角：全部关卡 / 角色与主题 -->
+    <div class="top-row">
+      <div class="round-btn wide" id="btn-levels" role="button" tabindex="0">
+        <span class="btn-emoji">🗂️</span><span>全部关卡</span>
+      </div>
+      <div class="round-btn wide theme-btn" id="btn-skin-top" role="button" tabindex="0">
+        <img class="mini-icon" id="top-skin-icon" src="images/9.png" alt="" />
+        <span>角色与主题</span>
+      </div>
+    </div>
+
+    <!-- 中间：开始当前关卡 -->
+    <div class="hero">
+      <div class="hero-kicker">MEOWDOKU</div>
+      <div class="hero-title">啾咪数独</div>
+      <div class="hero-sub" id="hero-sub">进度 1/27237 关 · 总星数 0 ⭐</div>
+      <div class="start-btn" id="btn-start" role="button" tabindex="0">
+        <span class="start-main">开始</span>
+        <span class="start-sub" id="start-sub">第 1 关</span>
+      </div>
+      <div class="deduce-btn" id="btn-deduce" role="button" tabindex="0">📖 逐步推导当前关卡</div>
+      <div class="skin-entry" id="btn-skin-entry" role="button" tabindex="0">
+        <div class="skin-entry-thumb">
+          <img class="skin-entry-icon" id="skin-entry-icon" src="images/9.png" alt="" />
+        </div>
+        <div class="skin-entry-txt">
+          <div class="skin-entry-title" id="skin-entry-title">蓝猫 · 角色与主题</div>
+          <div class="skin-entry-sub">切换角色 / 更换配色风格</div>
+        </div>
+        <span class="skin-entry-arrow">›</span>
+      </div>
+      <div class="hero-tip">单击标 × · 双击或长按放角色</div>
+    </div>
+  </div>
+
+  <!-- 推导弹窗 -->
+  <div class="mask" id="steps-mask" style="display:none">
+    <div class="modal steps-modal" id="steps-modal">
+      <div class="modal-tab">逐步推理 · <span id="steps-level">1</span></div>
+      <div class="steps-count muted"><span id="steps-count">0</span> 步 · 纯逻辑推演</div>
+      <div class="steps-scroll" id="steps-scroll"></div>
+      <div class="btn-plain" id="btn-steps-close" role="button" tabindex="0">关闭</div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/stm.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

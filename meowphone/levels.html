@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>啾咪数独 · 选关</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/levels.css" />
+</head>
+<body>
+  <div class="page theme-amber" id="page">
+    <div class="top-bar">
+      <div class="back-pill" id="btn-back-home" role="button" tabindex="0">‹ 主界面</div>
+      <div class="top-bar-title">关卡图鉴</div>
+      <div class="top-bar-spacer"></div>
+    </div>
+
+    <div class="summary">
+      <div class="sum-head">
+        <span class="sum-main" id="sum-main">进度 1/27237 关</span>
+        <span class="sum-badge">闯关模式</span>
+      </div>
+      <div class="sum-track"><div class="sum-fill" id="sum-fill" style="width:0%"></div></div>
+      <span class="sum-sub" id="sum-sub">总星数 0 ⭐ · 通过上一关解锁下一关</span>
+      <div class="btn-primary sum-go" id="btn-continue" role="button" tabindex="0">继续闯关 ▶ 第 1 关</div>
+    </div>
+
+    <div class="picker">
+      <span class="picker-ico">🧩</span>
+      <select class="picker-select" id="group-select" aria-label="选择关卡分组"></select>
+      <span class="picker-arrow">▾</span>
+    </div>
+
+    <div class="pager">
+      <div class="pg-btn" id="btn-prev" role="button" tabindex="0" aria-label="上一页">◀</div>
+      <span class="pg-txt" id="pg-txt">第 1/1 页</span>
+      <div class="pg-btn" id="btn-next" role="button" tabindex="0" aria-label="下一页">▶</div>
+      <input class="jump" id="jump" type="number" inputmode="numeric" placeholder="跳转关号" aria-label="跳转关号" />
+    </div>
+
+    <div class="grid-area">
+      <div class="grid" id="grid"></div>
+      <div class="foot muted" id="foot"></div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/levels.js"></script>
+</body>
+</html>

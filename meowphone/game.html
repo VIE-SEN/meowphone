@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>啾咪数独</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/stm.css" />
+</head>
+<body>
+  <div class="page theme-amber" id="page">
+
+    <!-- 顶部按钮：返回主界面 / 打开角色与主题设置 -->
+    <div class="top-row">
+      <div class="round-btn back-btn" id="btn-back-home" role="button" tabindex="0" title="返回主界面" aria-label="返回主界面">‹</div>
+      <div class="round-btn gear-btn" id="btn-gear" role="button" tabindex="0" title="角色与主题" aria-label="角色与主题">⚙</div>
+    </div>
+
+    <!-- 关卡标题与爱心 -->
+    <div class="level-title" id="level-title">第 1 关</div>
+    <div class="level-sub" id="level-sub"></div>
+    <div class="hearts" id="hearts"></div>
+
+    <!-- 规则卡 -->
+    <div class="rules-card">
+      <div class="rule">
+        <div class="rule-grid"><img class="rule-cat-img" id="rule-icon" src="images/9.png" alt="" /></div>
+        <div class="rule-txt"><span>一种颜色</span><span id="rule-one">一只蓝猫</span></div>
+      </div>
+      <div class="rule">
+        <div class="rule-grid">1️⃣</div>
+        <div class="rule-txt"><span>每行每列</span><span>仅一只</span></div>
+      </div>
+      <div class="rule">
+        <div class="rule-grid">🚫</div>
+        <div class="rule-txt"><span id="rule-name">蓝猫</span><span>不能相邻</span></div>
+      </div>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-row">
+      <img class="p-cat" id="p-cat" src="images/9.png" alt="" />
+      <div class="bar"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+      <span class="p-count" id="p-count">0/4</span>
+      <span class="p-time" id="p-time">⏱ 剩余 00:00</span>
+    </div>
+
+    <!-- 棋盘 -->
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- 反馈 -->
+    <div class="feedback" id="feedback"></div>
+
+    <!-- 底部工具栏 -->
+    <div class="toolbar">
+      <div class="tool" id="btn-undo" role="button" tabindex="0">
+        <div class="tool-ico">↩</div>
+        <div class="tool-txt">撤回</div>
+      </div>
+      <div class="tool" id="btn-hint" role="button" tabindex="0">
+        <div class="tool-ico">💡</div>
+        <div class="tool-txt">提示</div>
+        <div class="badge" id="hint-badge">1</div>
+      </div>
+      <div class="tool tool-on" id="btn-auto" role="button" tabindex="0">
+        <div class="tool-ico">✨</div>
+        <div class="tool-txt">自动排除</div>
+        <div class="badge plus" id="auto-badge">✓</div>
+      </div>
+      <div class="tool" id="btn-restart" role="button" tabindex="0">
+        <div class="tool-ico">⟳</div>
+        <div class="tool-txt">重开</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通关弹窗 -->
+  <div class="mask" id="win-mask" style="display:none">
+    <div class="modal">
+      <div class="modal-tab">通关</div>
+      <div id="win-anim"></div>
+      <div class="big-stars" id="win-stars"></div>
+      <div class="modal-info" id="win-info"></div>
+      <div class="btn-primary" id="btn-next" role="button" tabindex="0">下一关 ▶</div>
+      <div class="btn-plain" id="btn-stay" role="button" tabindex="0">留在本关</div>
+      <div class="link" id="btn-home1" role="button" tabindex="0">回主界面</div>
+    </div>
+  </div>
+
+  <!-- 失败 → 数学算式（答对可继续本关） -->
+  <div class="mask" id="fail-mask" style="display:none">
+    <div class="modal">
+      <div class="modal-tab">挑战失败</div>
+      <div id="fail-anim"></div>
+      <div class="fail-reason" id="fail-reason"></div>
+      <div class="modal-info">
+        <div>答对下面的算式</div>
+        <div>即可继续本关</div>
+      </div>
+      <div class="math-q" id="math-q"></div>
+      <input class="math-input" id="math-input" type="number" inputmode="numeric" placeholder="输入答案" />
+      <div class="btn-primary" id="btn-submit-math" role="button" tabindex="0">提交答案</div>
+      <div class="link" id="btn-giveup" role="button" tabindex="0">忍痛放弃</div>
+    </div>
+  </div>
+
+  <!-- 提示用完 → 答题换提示 -->
+  <div class="mask" id="hint-math-mask" style="display:none">
+    <div class="modal">
+      <div class="modal-tab">提示已用完</div>
+      <div class="modal-info">
+        <div>答对下面的算式</div>
+        <div>即可再获得 1 次提示</div>
+      </div>
+      <div class="math-q" id="hint-math-q"></div>
+      <input class="math-input" id="hint-math-input" type="number" inputmode="numeric" placeholder="输入答案" />
+      <div class="btn-primary" id="btn-submit-hint-math" role="button" tabindex="0">提交答案</div>
+      <div class="link" id="btn-hint-math-close" role="button" tabindex="0">取消</div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/stm.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
