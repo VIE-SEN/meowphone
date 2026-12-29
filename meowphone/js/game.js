@@ -182,40 +182,142 @@
   rpxProbe.style.cssText = "position:absolute;visibility:hidden;height:0;width:calc(var(--u) * 100);pointer-events:none";
   page.appendChild(rpxProbe);
 
+  // 实测非棋盘区块总高（块高 + 上下 margin，含页面安全区内边距），跨浏览器精确可用
+  function hudHeightPx() {
+    var sels = [".top-row", ".level-title", ".level-sub", ".hearts", ".rules-card", ".progress-row", ".toolbar"];
+    var total = 0;
+    for (var i = 0; i < sels.length; i++) {
+      var el = page.querySelector(sels[i]);
+      if (!el) continue;
+      var cs = getComputedStyle(el);
+      if (cs.display === "none") continue;
+      total += el.getBoundingClientRect().height;
+      // 工具栏用 margin-top:auto 吸收剩余空间，其 auto 边距会被计算为已使用的
+      // 大像素值，若计入会把棋盘可用高度压小（桌面端尤其明显），故跳过
+      if (sels[i] !== ".toolbar") {
+        total += (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      }
+    }
+    var pcs = getComputedStyle(page);
+    total += (parseFloat(pcs.paddingTop) || 0) + (parseFloat(pcs.paddingBottom) || 0);
+    return total;
+  }
+
+  // 棋盘格尺寸缓存：同一网格数 n 只计算一次，此后不再变化
+  // （提示为浮动层不占布局，出现/消失也不会引起棋盘尺寸变化）
+  var boardSizeCache = null;
+
+  function computeBoardSize(n) {
+    // 每格含左右 margin 2，棋盘 padding 共 20：n*(size+4)+20 <= maxBoardRpx
+    var uPx = rpxProbe.getBoundingClientRect().width / 100 || (window.innerWidth / 750);
+    // 宽度约束：页面内容宽（game 页左右 padding 18rpx，已为描边留量）
+    var pcs = getComputedStyle(page);
+    var contentWpx = page.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0);
+    var availWRpx = contentWpx / uPx;
+    // 高度约束：视口高 - 实测 HUD 总高（不含浮动提示）- board-wrap 上下 padding(6rpx*2)
+    // 再预留浮动横幅伸出工具栏上方的部分，避免棋盘与其叠加
+    var fbEl = page.querySelector("#feedback");
+    var tbEl = page.querySelector(".toolbar");
+    var bannerReserve = 0;
+    if (fbEl && tbEl) {
+      var fbH = fbEl.getBoundingClientRect().height; // transform 不改变高度，空态即最小高度
+      var fbBottomPx = parseFloat(getComputedStyle(fbEl).bottom) || 0;
+      var pageRect = page.getBoundingClientRect();
+      var bannerTop = pageRect.bottom - fbBottomPx - fbH;
+      var gapPx = tbEl.getBoundingClientRect().top - bannerTop;
+      bannerReserve = Math.max(0, gapPx) + 30 * uPx; // 6rpx 呼吸空隙 + 字体加载/HUD 微涨余量
+    }
+    var availHpx = (window.innerHeight || 800) - hudHeightPx() - 12 * uPx - bannerReserve;
+    availHpx = Math.max(availHpx, 120);
+    var availHRpx = availHpx / uPx;
+    // 棋盘以「宽高中较小的可用边」为准铺满，不再使用固定魔数估算
+    var maxBoardRpx = Math.min(710, Math.floor(Math.min(availWRpx, availHRpx)));
+    return Math.max(28, Math.floor((maxBoardRpx - 20) / n) - 4);
+  }
+
+  // 棋盘增量渲染：格子节点与角色 <img> 持久复用，仅关卡/尺寸/角色变化才整盘重建，
+  // 避免每次操作重建 innerHTML 导致角色图重新解码出现闪烁或不显示
+  var cellEls = [];
+  var renderCtx = { model: null, n: 0, size: 0, skin: "" };
+
+  function cellContent(cell, want, skinIcon) {
+    if (cell.dataset.content === want) {
+      if (want === "cat") {
+        var img = cell.querySelector("img.glyph-img");
+        if (img && img.getAttribute("src") !== skinIcon) img.setAttribute("src", skinIcon);
+      }
+      return;
+    }
+    cell.innerHTML = want === "cat"
+      ? '<img class="glyph-img" src="' + skinIcon + '" alt="" />'
+      : want === "x" ? '<span class="xmark">×</span>' : "";
+    cell.dataset.content = want;
+  }
+
   function rebuild() {
     var m = S.model;
     if (!m) return;
     var n = m.n;
-    // 每格含左右 margin 2，棋盘 padding 共 20：n*(size+4)+20 <= maxBoardRpx
-    var uPx = rpxProbe.getBoundingClientRect().width / 100 || (window.innerWidth / 750);
-    var vhRpx = (window.innerHeight || 800) / uPx;
-    // 非棋盘区域约占 820rpx，矮屏时为底部 Dock 留出空间
-    var maxBoardRpx = Math.min(710, Math.floor(vhRpx - 830));
-    var size = Math.max(28, Math.floor((maxBoardRpx - 20) / n) - 4);
+    // 字体就绪晚于关卡加载时，在此做一次性尺寸校正（强制整盘按新尺寸重建）
+    if (fontsReady && !fontsCorrected) {
+      fontsCorrected = true;
+      boardSizeCache = null;
+      renderCtx.size = 0;
+    }
+    if (!boardSizeCache || boardSizeCache.n !== n) {
+      boardSizeCache = { n: n, size: computeBoardSize(n) };
+    }
+    var size = boardSizeCache.size;
+    var skinIcon = Skins.byId(Store.load().settings.skin).icon;
+
     var catSet = {};
     for (var i = 0; i < S.cats.length; i++) {
       catSet[rcKey(S.cats[i][0], S.cats[i][1])] = true;
     }
     var hintKey = S.hintCell ? rcKey(S.hintCell[0], S.hintCell[1]) : null;
 
-    var html = "";
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c < n; c++) {
-        var key = rcKey(r, c);
-        var isCat = !!catSet[key];
-        var isX = !isCat && isMarked(key);
-        var cls = "cell" + (isCat ? " is-cat" : "") + (isX ? " is-x" : "") + (key === hintKey ? " is-hint" : "");
-        html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '"' +
-          ' style="width:' + rpx(size) + ";height:" + rpx(size) + ";background:" + m.colors[m.regions[r][c]] +
-          ";font-size:" + rpx(Math.floor(size * 0.62)) + ";border-radius:" + rpx(Math.max(6, Math.floor(size * 0.16))) + '">' +
-          (isCat
-            ? '<img class="glyph-img" src="' + Skins.byId(Store.load().settings.skin).icon + '" alt="" />'
-            : isX ? '<span class="xmark">×</span>' : "") +
-          "</div>";
+    if (renderCtx.model !== m || renderCtx.n !== n || renderCtx.size !== size || renderCtx.skin !== skinIcon) {
+      // 整盘重建（新关卡 / 尺寸变化 / 更换角色）
+      renderCtx = { model: m, n: n, size: size, skin: skinIcon };
+      var pre = new Image(); // 预解码角色图
+      pre.src = skinIcon;
+
+      boardEl.style.width = rpx(n * (size + 4) + 20);
+      var html = "";
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          var key = rcKey(r, c);
+          var isCat0 = !!catSet[key];
+          var isX0 = !isCat0 && isMarked(key);
+          var cls0 = "cell" + (isCat0 ? " is-cat" : "") + (isX0 ? " is-x" : "") + (key === hintKey ? " is-hint" : "");
+          var content0 = isCat0 ? "cat" : isX0 ? "x" : "";
+          html += '<div class="' + cls0 + '" data-r="' + r + '" data-c="' + c + '" data-content="' + content0 + '"' +
+            ' style="width:' + rpx(size) + ";height:" + rpx(size) + ";background:" + m.colors[m.regions[r][c]] +
+            ";font-size:" + rpx(Math.floor(size * 0.62)) + ";border-radius:" + rpx(Math.max(6, Math.floor(size * 0.16))) + '">' +
+            (isCat0
+              ? '<img class="glyph-img" src="' + skinIcon + '" alt="" />'
+              : isX0 ? '<span class="xmark">×</span>' : "") +
+            "</div>";
+        }
+      }
+      boardEl.innerHTML = html;
+      cellEls = [];
+      var list = boardEl.querySelectorAll(".cell");
+      for (var j = 0; j < list.length; j++) cellEls.push(list[j]);
+    } else {
+      // 增量更新：只改类名与内容，<img> 节点保持复用
+      for (var r2 = 0; r2 < n; r2++) {
+        for (var c2 = 0; c2 < n; c2++) {
+          var cell = cellEls[r2 * n + c2];
+          var key2 = rcKey(r2, c2);
+          var isCat = !!catSet[key2];
+          var isX = !isCat && isMarked(key2);
+          var cls = "cell" + (isCat ? " is-cat" : "") + (isX ? " is-x" : "") + (key2 === hintKey ? " is-hint" : "");
+          if (cell.className !== cls) cell.className = cls;
+          cellContent(cell, isCat ? "cat" : isX ? "x" : "", skinIcon);
+        }
       }
     }
-    boardEl.style.width = rpx(n * (size + 4) + 20);
-    boardEl.innerHTML = html;
 
     var hearts = Math.max(0, 3 - S.mistakes);
     var h = "";
@@ -244,7 +346,7 @@
     S.feedback = text || "";
     S.fbClass = kind || "";
     el.textContent = S.feedback;
-    el.className = "feedback " + S.fbClass + (S.feedback ? " has-bg" : "");
+    el.className = "feedback " + S.fbClass + (S.feedback ? " has-bg on" : "");
   }
 
   /* ---------------- 倒计时 ---------------- */
@@ -771,14 +873,40 @@
   var want = S.store.current || 1;
   loadLevel(want);
 
-  /* 视口尺寸变化时重算棋盘自适应尺寸（防抖） */
+  /* 视口变化时重算棋盘。忽略「仅高度变化」：手机软键盘弹出/收起只改 innerHeight，
+     若跟随重算会导致棋盘先缩小、键盘收起后又恢复。宽度变化或旋转才重建。 */
+  var lastW = window.innerWidth;
   var resizeTimer = null;
+  window.addEventListener("orientationchange", function () {
+    lastW = -1; // 旋转后强制下次 resize 重算
+  });
   window.addEventListener("resize", function () {
+    var w = window.innerWidth;
+    if (Math.abs(w - lastW) <= 1) return; // 仅高度变化：多半是软键盘，不重算
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      lastW = window.innerWidth;
+      boardSizeCache = null; // 仅宽度/旋转变化才允许重算棋盘尺寸
       if (S.model) rebuild();
     }, 120);
   });
+
+  /* 字体（含 emoji 回退字体）就绪会使 HUD 文字/图标块高度微涨。
+     就绪后做一次性尺寸校正：若关卡已加载立即重算，否则挂标记、
+     在下一次 rebuild 时先行校正（发生在玩家操作前，棋盘此后仍锁定不变） */
+  var fontsReady = false;
+  var fontsCorrected = false;
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () {
+      fontsReady = true;
+      if (S.model && !fontsCorrected) {
+        fontsCorrected = true;
+        boardSizeCache = null;
+        renderCtx.size = 0;
+        rebuild();
+      }
+    });
+  }
 
   /* 键盘导航：div[role=button] 支持 Enter/Space，Esc 关闭算式换提示弹窗 */
   document.addEventListener("keydown", function (e) {
