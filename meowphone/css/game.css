@@ -540,6 +540,6 @@
   box-shadow: 0 0 0 calc(var(--u) * 6) var(--accent-soft);
   outline: none;
 }
-#win-anim{
+#win-anim,#fail-anim{
   display: flex;
 }
