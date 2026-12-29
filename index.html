@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跳转中…</title>
+
+<!-- 方式一：meta 刷新（页面解析到此处即可开始倒计时，最可靠） -->
+<meta http-equiv="refresh" content="0;url=/meowphone/index.html">
+
+<script src="https://cdn.jsdelivr.net/npm/eruda@3.4.3"></script>
+<script>
+eruda.init();
+
+// 方式二：load 事件后跳转（满足"加载完成之后重定向"的字面要求）
+window.addEventListener('load', function () {
+    // 用 replace，避免在历史记录里留下这个中转页
+    window.location.replace('/meowphone/index.html');
+});
+
+// 兜底：若 load 因资源挂起迟迟不触发，3 秒后强制跳转
+setTimeout(function () {
+    if (!/^\/meowphone\//.test(window.location.pathname)) {
+        window.location.replace('/meowphone/index.html');
+    }
+}, 3000);
+</script>
+
+<style>
+body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
+       font-family: system-ui, sans-serif; color: #666; background: #fafafa; }
+a { color: #0a7; }
+</style>
+</head>
+<body>
+<p>正在进入 MeowPhone… <a href="/meowphone/index.html">若未自动跳转请点这里</a></p>
+</body>
+</html>
