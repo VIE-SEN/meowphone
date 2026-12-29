@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meowdoku 本地版 · 啾咪数独</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-cat">🐱</span>
+    <div>
+      <h1>Meowdoku 本地版</h1>
+      <p class="brand-sub">啾咪数独 · 离线游玩与解题</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-view="game" role="tab">🎮 游玩</button>
+    <button class="tab" data-view="solver" role="tab">🧩 解题器</button>
+    <button class="tab" data-view="help" role="tab">📖 规则</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 游玩 ============ -->
+  <section id="view-game" class="view is-active">
+    <aside class="panel side-panel">
+      <div class="side-block">
+        <h2>题库</h2>
+        <div class="seg" id="bank-seg">
+          <button class="seg-btn is-active" data-bank="apk">官方 27237 关</button>
+          <button class="seg-btn" data-bank="generated">在线版 600 关</button>
+          <button class="seg-btn" data-bank="guide">攻略 500 关</button>
+        </div>
+        <div id="group-wrap">
+          <select id="group-select" class="group-select"></select>
+          <p class="hint-line" id="bank-note"></p>
+        </div>
+        <div class="seg small" id="diff-seg">
+          <button class="seg-btn is-active" data-diff="easy">简单</button>
+          <button class="seg-btn" data-diff="medium">中等</button>
+          <button class="seg-btn" data-diff="hard">困难</button>
+        </div>
+      </div>
+
+      <div class="side-block grow">
+        <div class="level-head">
+          <h2>选关</h2>
+          <input type="number" id="level-jump" min="1" placeholder="跳到关卡号">
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+        <p class="hint-line" id="level-note"></p>
+      </div>
+    </aside>
+
+    <div class="panel board-panel">
+      <div class="board-head">
+        <div>
+          <div class="board-title" id="board-title">加载中…</div>
+          <div class="board-sub" id="board-sub"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>⏱</span><strong id="stat-time">00:00</strong></div>
+          <div class="stat"><span>🐾</span><strong id="stat-cats">0/0</strong></div>
+          <div class="stat"><span>💗</span><strong id="stat-hearts">3</strong></div>
+          <div class="stat stars"><span>⭐</span><strong id="stat-stars">☆☆☆</strong></div>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="meow-board" id="board"></div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="btn-undo">↩ 撤回</button>
+        <button class="btn" id="btn-hint">💡 提示 <span class="badge" id="badge-hint">1</span></button>
+        <button class="btn" id="btn-restart">⟳ 重开</button>
+        <button class="btn" id="btn-solve">✨ 看解答</button>
+        <label class="switch"><input type="checkbox" id="toggle-automark" checked><span>自动标记</span></label>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="steps-panel">
+        <div class="steps-head">
+          <h3>逐步推理</h3>
+          <span class="muted" id="steps-count"></span>
+        </div>
+        <ol class="steps-list" id="steps-list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 解题器 ============ -->
+  <section id="view-solver" class="view">
+    <div class="panel solver-panel">
+      <h2>解题器</h2>
+      <p class="muted">
+        载入一道内置关卡，或粘贴自定义棋盘。求解器会在本地完成唯一解校验，并给出每一步的逻辑依据。
+      </p>
+
+      <div class="solver-input">
+        <label class="field">
+          <span>题目来源</span>
+          <select id="solver-source">
+            <option value="apk">App 官方题库</option>
+            <option value="generated">在线版题库（600 关）</option>
+            <option value="guide">App 攻略题库（500 关）</option>
+            <option value="custom">自定义 JSON</option>
+          </select>
+        </label>
+        <label class="field" id="solver-group-field">
+          <span>关卡组</span>
+          <select id="solver-group"></select>
+        </label>
+        <label class="field" id="solver-diff-field">
+          <span>难度</span>
+          <select id="solver-diff">
+            <option value="easy">简单</option>
+            <option value="medium">中等</option>
+            <option value="hard">困难</option>
+          </select>
+        </label>
+        <label class="field" id="solver-level-field">
+          <span>关卡号</span>
+          <input type="number" id="solver-level" value="1" min="1">
+        </label>
+      </div>
+
+      <label class="field" id="solver-json-field" hidden>
+        <span>自定义棋盘 JSON</span>
+        <textarea id="solver-json" rows="8" spellcheck="false"></textarea>
+        <small class="muted">
+          格式：<code>{"n":4,"regions":[[0,0,1,1], ...],"givens":[[0,1]]}</code>
+          （regions 为 n×n 的区域编号矩阵；givens 可选，格式为 [行,列]）
+        </small>
+      </label>
+
+      <div class="solver-actions">
+        <button class="btn primary" id="btn-solver-run">开始求解</button>
+        <button class="btn" id="btn-solver-sample">填入示例</button>
+      </div>
+
+      <div class="solver-result" id="solver-result"></div>
+    </div>
+  </section>
+
+  <!-- ============ 规则 ============ -->
+  <section id="view-help" class="view">
+    <div class="panel help-panel">
+      <h2>玩法规则</h2>
+      <p>Meowdoku 是经典 Star Battle（星战）谜题的猫咪版。棋盘上没有数字，放的是猫。</p>
+      <h3>三大核心规则</h3>
+      <ol class="rules">
+        <li><strong>每个彩色区域恰好一只猫</strong> —— 不论区域形状大小，每块独立颜色区域内只能有一只猫。</li>
+        <li><strong>每行、每列恰好一只猫</strong> —— 同一行或同一列放入猫咪后，其余格子都不能再放。</li>
+        <li><strong>猫咪周围 8 格（含斜角）不可相邻</strong> —— 两只猫不能上下左右或斜角相邻。</li>
+      </ol>
+      <h3>操作方式</h3>
+      <ul class="rules">
+        <li><strong>单击</strong>空格：标 × 或取消标记。</li>
+        <li><strong>双击 / 右键</strong>空格：放置猫咪（放错扣一颗心）。</li>
+        <li><strong>撤回</strong>：撤销上一步操作，也支持 Ctrl/Cmd + Z。</li>
+        <li><strong>提示</strong>：每关 1 次，会标出一个确定能放猫的格子，用了扣 1 星。</li>
+      </ul>
+      <h3>星级</h3>
+      <p>零失误且不使用提示通关得 3 星；出现放错或使用提示得 2 星；两者都发生得 1 星。第 3 次放错本关重来，已解锁的关卡不会锁回。</p>
+      <h3>本地题库</h3>
+      <ul class="rules">
+        <li><strong>App 官方题库 27237 关</strong>：从安装包 <code>com.oakever.meowdoku.v1.16.0</code> 的 <code>assets/resources/levels</code> 中解密提取（XOR 循环密钥 <code>meowdoku-2026-bank-secret</code>），含标准 / GC / LK / SP / 一键消除五种模式，按「模式 + 尺寸」分成 30 组按需加载。</li>
+        <li><strong>在线版 600 关</strong>：简单 / 中等 / 困难各 200 关，与 meowdokuguide.org 在线版使用同一套确定性种子生成器生成，关卡完全一致。</li>
+        <li><strong>App 攻略 500 关</strong>：抓取自 meowdokuguide.org 的关卡图解页，盘面区域与标准答案逐格还原。</li>
+        <li>三套题库合计 28337 关，全部通过唯一解校验。</li>
+      </ul>
+      <h3>推理引擎</h3>
+      <ul class="rules">
+        <li><strong>单元占用</strong>：行 / 列 / 区域已有猫则同单元其余格全部排除。</li>
+        <li><strong>唯一候选</strong>：行 / 列 / 区域只剩一个可用空格时，该格必为猫。</li>
+        <li><strong>交叉包含</strong>：A 单元的候选格全部落在 B 单元内时，B 中其余格全部排除。</li>
+        <li><strong>八邻域</strong>：猫咪周围 8 格（含斜角）一律排除。</li>
+        <li><strong>反证法</strong>：以上规则停滞时，对候选格逐个做无解检验，反证出唯一可落点。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script src="js/solver.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
