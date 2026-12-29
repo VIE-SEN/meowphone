@@ -60,7 +60,7 @@ var Bank = (function () {
 
   function loadGroup(key) {
     if (cache[key]) return Promise.resolve(cache[key]);
-    return fetch("/web/data/apk/" + key + ".json")
+    return fetch("../web/data/apk/" + key + ".json")
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
