@@ -6,7 +6,7 @@
 <title>跳转中…</title>
 
 <!-- 方式一：meta 刷新（页面解析到此处即可开始倒计时，最可靠） -->
-<meta http-equiv="refresh" content="0;url=/meowphone/index.html">
+<meta http-equiv="refresh" content="0;url=/meowphone/meowphone/index.html">
 
 <script src="https://cdn.jsdelivr.net/npm/eruda@3.4.3"></script>
 <script>
@@ -15,13 +15,13 @@ eruda.init();
 // 方式二：load 事件后跳转（满足"加载完成之后重定向"的字面要求）
 window.addEventListener('load', function () {
     // 用 replace，避免在历史记录里留下这个中转页
-    window.location.replace('/meowphone/index.html');
+    window.location.replace('/meowphone/meowphone/index.html');
 });
 
 // 兜底：若 load 因资源挂起迟迟不触发，3 秒后强制跳转
 setTimeout(function () {
     if (!/^\/meowphone\//.test(window.location.pathname)) {
-        window.location.replace('/meowphone/index.html');
+        window.location.replace('/meowphone/meowphone/index.html');
     }
 }, 3000);
 </script>
