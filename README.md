@@ -66,9 +66,6 @@
     <td align="center"><img src="meowphone/images/7.png" width="110" alt="角色 7"></td>
     <td align="center"><img src="meowphone/images/8.png" width="110" alt="角色 8"></td>
     <td align="center"><img src="meowphone/images/9.png" width="110" alt="角色 9"></td>
-    <td></td>
-    <td></td>
-    <td></td>
   </tr>
 </table>
 
